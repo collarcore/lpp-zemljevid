@@ -57,7 +57,7 @@ Naslov se spreminja z izbiro, zato lahko delite točno določen pogled:
 - Izguba časa je razlika do vožnje po 20. uri.
 - Lega postaje Pokopališka je približna, tri manjše postaje brez lokacije niso prikazane.
 - Simulacija predvaja četrtek, 6. marec 2025, ko so bile zamude po urah najbližje povprečju 59 delovnikov. Prikazanih je 2517 od 2574 voženj.
-- Učinek 1. koraka je ocena z nastavljivim deležem. Koraki 2 do 4 so prikaz in ne napoved.
+- Učinek 1. koraka je ocena z nastavljivim deležem. Zajema pet koridorjev: linijo 6, Celovško, Zaloško, Šmartinsko in Masarykovo. Rumeni pasovi in prednost na semaforjih so povsod uvedeni skupaj. Koraki 2 do 4 so prikaz in ne napoved.
 - Časi potovanja po korakih: danes in 1. korak izhajata iz meritev, 2. in 3. korak iz predpostavke 20 km/h.
 - Linije mimo centra so izrisane okvirno in niso načrtovane trase.
 
