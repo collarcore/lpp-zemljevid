@@ -1,29 +1,44 @@
 'use strict';
 /* Simulacija: posnetek resničnega dne in prikaz korakov načrta.
-   Podatki: data/sim.json  { dan, g: poti med postajami, p: vzorci [linija, postaje, indeksi poti, nemoteni čas], r: vožnje [vzorec, prva postaja, začetek v s, [vožnja, postanek, …], [zamuda v min]] }
+   Podatki: data/sim.json  { dan, g: poti med postajami, p: vzorci [linija, postaje, indeksi poti, nemoteni čas], r: vožnje [vzorec, prva postaja, začetek v s, [vožnja, postanek, …], [zamuda v min], naslednja vožnja istega vozila ali -1] }
    Funkcije iz app.js ($, D, st, map, draw, L, P, C, nf, sw …) se kličejo šele med delovanjem. */
 const SIM=(()=>{
 const NET=.83; // delež izmerjenih presežkov, ki ostane po izločitvi naključnih nihanj (isti obračun kot v načrtu)
 const V20=20/3.6,A0=5*3600,A1=23*3600,KX=77200,KY=110574;
-let S=null,loading=null,T0,T1,ev,evs,geo,syn=[],t=15.2*3600,on=false,raf=0,last=0,shown=0,speed=120,race=null,rt=0;
+let S=null,loading=null,T0,T1,ev,evs,geo,syn=[],t=15.2*3600,on=false,raf=0,last=0,shown=0,spN=30,spR=120,race=null,rt=0;
 const hm=s=>Math.floor(s/3600)+(I18.on?':':'.')+String(Math.floor(s%3600/60)).padStart(2,'0'),ms=s=>{s=Math.round(s);return s<60?s+' s':Math.floor(s/60)+' min '+(s%60?s%60+' s':'')};
 const mk=g=>{const c=[0];for(let i=1;i<g.length;i++)c.push(c[i-1]+Math.hypot((g[i][0]-g[i-1][0])*KX,(g[i][1]-g[i-1][1])*KY));return{g,c,n:c.at(-1)}};
 const at=(m,f)=>{const x=f*m.n,c=m.c;let a=0,b=c.length-1;while(b-a>1){const q=a+b>>1;c[q]<=x?a=q:b=q}const r=c[b]>c[a]?(x-c[a])/(c[b]-c[a]):0,u=m.g[a],v=m.g[b]||u;return[u[0]+(v[0]-u[0])*r,u[1]+(v[1]-u[1])*r]};
 const run=(r,x)=>{const p=S.p[r[0]],o=new Float64Array(r[3].length+1);o[0]=r[2];for(let k=0;k<r[3].length;k++){let d=r[3][k];if(x&&!(k&1)){const f=p[3][r[1]+(k>>1)];if(f&&d>f&&d<600)d-=(d-f)*NET*x}o[k+1]=o[k]+d}return o};
 function calc(){const x=st.sx/100;T1=S.r.map(r=>run(r,x));const e=[];let six=0;S.r.forEach((r,i)=>{const p=S.p[r[0]];for(let k=0;k<r[3].length;k+=2){const f=p[3][r[1]+(k>>1)],d=r[3][k];if(f&&d>f&&d<600){const z=(d-f)*NET*x;e.push([T1[i][k+1],z]);if(p[0]=='6')six+=z}}});e.sort((a,b)=>a[0]-b[0]);let q=0;ev=e.map(v=>v[0]);evs=e.map(v=>q+=v[1]);calc.six=six/3600;calc.all=q/3600}
 const saved=s=>{let a=0,b=ev.length;while(a<b){const q=a+b>>1;ev[q]<=s?a=q+1:b=q}return a?evs[a-1]/3600:0};
-function load(){return loading??=get('data/sim.json').then(j=>{S=j;geo=S.g.map(g=>g&&mk(g));T0=S.r.map(r=>run(r,0));calc();
+function load(){return loading??=get('data/sim.json').then(j=>{S=j;geo=S.g.map(g=>g&&mk(g));T0=S.r.map(r=>run(r,0));prev=S.r.map(()=>-1);S.r.forEach((r,i)=>{if(r[5]>=0)prev[r[5]]=i});calc();
   const p=D.plan,X=['X1','X2','X3','X4'].map(k=>({g:mk(p[k]),h:600,c:C.red,n:'',s:[2,3,4]}));
   syn=[...X,{g:mk(p.A),h:180,c:C.A,n:'A',s:[3,4]},{g:mk(p.B),h:180,c:C.B,n:'B',s:[3]},{g:mk(p.C1.concat(p.C2)),h:360,c:C.C,n:'C',s:[3,4]},{g:mk(p.C1.concat(p.C3)),h:360,o:180,c:C.C,n:'C',s:[3,4]},{g:mk(p.T),h:180,c:C.ink,n:'T',s:[4]}]}).catch(e=>{loading=null;throw e})}
 const dcol=m=>m<=5?'#00594c':m<=10?'#e09a00':'#d93a2b';
-function where(i,T,s){const o=T[i];if(s<o[0]||s>=o[o.length-1])return null;let a=0,b=o.length-1;while(b-a>1){const q=a+b>>1;o[q]<=s?a=q:b=q}const r=S.r[i],p=S.p[r[0]],k=r[1]+(a>>1),m=geo[p[2][k]];if(!m)return null;return[a&1?at(m,1):at(m,(s-o[a])/Math.max(1,o[a+1]-o[a])),a]}
+/* cela pot vzorca in razdalje do postaj; kjer pot manjka, postaji poveže ravna črta */
+let path=[];
+function way(q){if(path[q])return path[q];const G=S.p[q][2].map(k=>S.g[k]),pts=[],ends=[];G.forEach((g,k)=>{if(!g){const a=pts.at(-1)||G.slice(k).find(Boolean)?.[0],b=G.slice(k+1).find(Boolean)?.[0]||a;g=[a,b]}pts.push(...g);ends.push(pts.length-1)});const m=mk(pts);return path[q]={m,pos:[0,...ends.map(e=>m.c[e])]}}
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function dist(o,pos,k0,s){const N=o.length-1;if(s<=o[0])return pos[k0];if(s>=o[N])return pos[k0+(N+1>>1)];let a=0,b=N;while(b-a>1){const q=a+b>>1;o[q]<=s?a=q:b=q}const k=k0+(a>>1);return a&1?pos[k+1]:pos[k]+(pos[k+1]-pos[k])*(s-o[a])/Math.max(1,o[a+1]-o[a])}
+const spot=(i,o,s)=>{const r=S.r[i],w=way(r[0]),W=Math.max(12,Math.min(70,spN*.45));let q=0;for(const[k,v]of[[-1,1],[-.5,2],[0,3],[.5,2],[1,1]])q+=v*dist(o,w.pos,r[1],s+k*W);return at(w.m,Math.max(0,Math.min(1,q/9/w.m.n)))};
+/* Vožnja v času s: na poti, na končni postaji pred naslednjo vožnjo istega vozila, ali pa se prikaže oziroma izgine v slabi sekundi. */
+function where(i,T,s,F,skip){const o=T[i],r=S.r[i],e=o[o.length-1],nx=r[5]>=0&&!skip(r[5])?r[5]:-1;
+ if(s<o[0])return prev[i]>=0&&!skip(prev[i])||s<o[0]-F?null:{p:spot(i,o,s),o:ease((s-o[0]+F)/F),wait:1-ease((s-o[0]+F)/F)};
+ if(s<=e)return{p:spot(i,o,s),o:1,wait:0,go:1};
+ if(nx<0)return s>e+F?null:{p:spot(i,o,s),o:1-ease((s-e)/F),wait:ease((s-e)/F)};
+ const z=T[nx][0];if(s>=z)return null;const a=spot(i,o,s),b=spot(nx,T[nx],s),f=ease((s-Math.max(e,z-120))/Math.min(120,Math.max(1,z-e)));
+ return{p:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],o:1,wait:Math.min(ease((s-e)/F),ease((z-s)/F))}}
+let prev=[];
 const put=f=>map?.getSource('bus')?.setData(fc(f)),B=(p,c,r,n,q={})=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{c,r,n,z:0,...q}});
 const txt=(i,v)=>{const e=$(i);if(e&&e.textContent!==v)e.textContent=v};
 function frame(){if(!S)return;
  if(st.simm=='race')return frameRace();
  const g=st.sims,T=g?T1:T0,f=[];let n=0,l=0;
- for(let i=0;i<S.r.length;i++){const r=S.r[i];if(r[2]>t)break;const w=where(i,T,t);if(!w)continue;const ln=S.p[r[0]][0];if(g>2&&ln=='6')continue;const a=w[1];const d=r[4][Math.min(a+1>>1,r[4].length-1)]-(T0[i][a]-T[i][a])/60;n++;if(d>5)l++;f.push(g>1?B(w[0],'#93a39d',4.5,''):B(w[0],dcol(d),9,ln,{z:d>5?2:1}))}
- let q=0;for(const y of syn){if(!y.s.includes(g))continue;const D_=y.g.n/V20;for(const rev of[0,1])for(let u=((t-(y.o||0)-rev*y.h/2)%y.h+y.h)%y.h;u<D_;u+=y.h){if(t-u<A0)break;q++;f.push(B(at(y.g,rev?1-u/D_:u/D_),y.c,y.n?10:8,y.n,{z:5}))}}
+ const F=Math.max(12,spN*.9),skip=i=>g>2&&S.p[S.r[i][0]][0]=='6';
+ for(let i=0;i<S.r.length;i++){const r=S.r[i];if(r[2]-F>t)break;if(r[5]<0&&T[i][T[i].length-1]+F<t||skip(i))continue;const w=where(i,T,t,F,skip);if(!w)continue;const ln=S.p[r[0]][0];let a=0;if(w.go){let b=T[i].length-1;while(b-a>1){const q=a+b>>1;T[i][q]<=t?a=q:b=q}}else if(t>T[i][0])a=T[i].length-1;
+  const d=r[4][Math.min(a+1>>1,r[4].length-1)]-(T0[i][a]-T[i][a])/60;if(w.go){n++;if(d>5)l++}const op=w.o*(1-.35*w.wait);f.push(g>1?B(w.p,'#93a39d',4.5-1.5*w.wait,'',{o:op}):B(w.p,w.wait>.5?'#8b9b95':dcol(d),9-3*w.wait,w.wait>.4?'':ln,{z:w.wait>.5?0:d>5?2:1,o:op}))}
+ let q=0;for(const y of syn){if(!y.s.includes(g))continue;const D_=y.g.n/V20;for(const rev of[0,1])for(let u=((t-(y.o||0)-rev*y.h/2)%y.h+y.h)%y.h;u<D_;u+=y.h){if(t-u<A0)break;q++;f.push(B(at(y.g,rev?1-u/D_:u/D_),y.c,y.n?10:8,y.n,{z:5,o:Math.min(ease(u/F),ease((D_-u)/F))}))}}
  put(f);txt('simt',hm(t));const s=$('simr');if(s&&document.activeElement!==s||on)s.value=t;
  txt('s_n',n0(g>1?q:n));txt('s_l',n?Math.round(l/n*100)+' %':'–');if(g==1)txt('s_s',nf(saved(t))+' h')}
 
@@ -47,12 +62,13 @@ function frameRace(){if(!race){put([]);return}const F=[];
  const q=[[race.C,'linija A'],[race.B,'avtobus po 1. koraku']].filter(x=>rt>=x[0]).sort((a,b)=>a[0]-b[0]);
  txt('rd',rt>=race.A?`Prihod pred današnjim avtobusom: po 1. koraku ${ms(race.A-race.B)}, po 3. koraku ${ms(race.A-race.C)}.`:q.length?`Na cilju: ${q.map(x=>x[1]).join(', ')}. Današnji potrebuje še ${ms(race.A-rt)}.`:'Vsi trije so na poti.')}
 
-function tick(n){if(!on)return;const d=Math.max(0,Math.min(100,n-last));last=n;if(st.simm=='race'){rt+=d/1000*speed;if(race&&rt>=race.A+20){rt=race.A+20;pause()}}else{t+=d/1000*speed;if(t>=A1)t=A0}
+function tick(n){if(!on)return;const d=Math.max(0,Math.min(100,n-last));last=n;if(st.simm=='race'){rt+=d/1000*spR;if(race&&rt>=race.A+20){rt=race.A+20;pause()}}else{t+=d/1000*spN;if(t>=A1)t=A0}
  if(n-shown>(st.simm=='race'?12:30)){shown=n;frame()}raf=requestAnimationFrame(tick)}
 function pause(){on=false;cancelAnimationFrame(raf);const b=$('simp');if(b){b.textContent='Predvajaj';b.setAttribute('aria-pressed',false)}frame()}
 function play(){if(!S)return;if(st.simm=='race'&&race&&rt>=race.A)rt=0;on=true;last=performance.now();const b=$('simp');b.textContent='Ustavi';b.setAttribute('aria-pressed',true);cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-function bar(){const b=$('simbar'),r=st.simm=='race';b.hidden=false;b.innerHTML=`<button id="simp" class="act" aria-pressed="${on}">${on?'Ustavi':'Predvajaj'}</button><b id="simt"></b><input id="simr" type="range" aria-label="${r?'Čas od odhoda':'Ura dneva'}" min="${r?0:A0}" max="${r?Math.ceil((race?.A||3600)+20):A1}" step="${r?1:60}" value="${r?rt:t}"><button id="simv" aria-label="Hitrost predvajanja">${speed/60} min/s</button>`;
- $('simp').onclick=()=>on?pause():play();$('simr').oninput=e=>{r?rt=+e.target.value:t=+e.target.value;frame()};$('simv').onclick=()=>{speed={60:120,120:300,300:60}[speed];$('simv').textContent=speed/60+' min/s'}}
+const sp=()=>String((st.simm=='race'?spR:spN)/60).replace('.',',');
+function bar(){const b=$('simbar'),r=st.simm=='race';b.hidden=false;b.innerHTML=`<button id="simp" class="act" aria-pressed="${on}">${on?'Ustavi':'Predvajaj'}</button><b id="simt"></b><input id="simr" type="range" aria-label="${r?'Čas od odhoda':'Ura dneva'}" min="${r?0:A0}" max="${r?Math.ceil((race?.A||3600)+20):A1}" step="${r?1:60}" value="${r?rt:t}"><button id="simv" aria-label="Hitrost predvajanja">${sp()} min/s</button>`;
+ $('simp').onclick=()=>on?pause():play();$('simr').oninput=e=>{r?rt=+e.target.value:t=+e.target.value;frame()};$('simv').onclick=()=>{if(st.simm=='race')spR={60:120,120:300,300:60}[spR];else spN={30:60,60:120,120:300,300:30}[spN];$('simv').textContent=sp()+' min/s'}}
 const tag=(x,c)=>`<p><span class="tag" style="background:${c}">${x}</span></p>`;
 const html=()=>{const g=st.sims,h=sw('simm',[['net','ves dan'],['race','dirka na liniji 6']]);
  if(!S)return`<h2>Simulacija</h2>${h}<p id="siml">Nalagam vožnje …</p>`;
@@ -66,7 +82,7 @@ ${race?`<div class="race"><div><b>Danes</b><span id="rs0"></span></div><i><u id=
  const sg=sw('sims',[[0,'danes'],[1,'1. korak'],[2,'2. korak'],[3,'3. korak'],[4,'4. korak']]),live=(a,b)=>fig([['<span id="s_n">–</span>',a],b]);
  const late=['<span id="s_l">–</span>','jih ta trenutek zamuja več kot 5 minut'];
  const H=[
- `<h2>En dan na ljubljanskih avtobusih</h2>${h}${sg}${tag('Izmerjeno','#cfe3dc')}<p>Vsaka pika je avtobus na mestu, kjer je po podatkih LPP v resnici bil. To je četrtek, 6. marec 2025. Med 59 proučenimi delovniki so bile zamude ta dan po urah najbližje povprečju.</p>${live('avtobusov je na poti',late)}<p>Premaknite čas na popoldansko konico in primerjajte barve z dopoldnevom.</p><p class="note">Prikazanih je 2517 od 2574 zabeleženih voženj na mestnih linijah. Preostale imajo prekratek ali prekinjen zapis. Med postajama je hitrost enakomerna.</p>`,
+ `<h2>En dan na ljubljanskih avtobusih</h2>${h}${sg}${tag('Izmerjeno','#cfe3dc')}<p>Vsaka pika je avtobus na mestu, kjer je po podatkih LPP v resnici bil. To je četrtek, 6. marec 2025. Med 59 proučenimi delovniki so bile zamude ta dan po urah najbližje povprečju.</p>${live('avtobusov je na poti',late)}<p>Premaknite čas na popoldansko konico in primerjajte barve z dopoldnevom.</p><p class="note">Prikazanih je 2517 od 2574 zabeleženih voženj na mestnih linijah. Preostale imajo prekratek ali prekinjen zapis. Lega med postajama je ocenjena, gibanje pa zglajeno. Manjša siva pika je avtobus, ki na končni postaji čaka na svojo naslednjo vožnjo. Druga vozila po koncu vožnje izginejo, ker so odpeljala drugam ali njihova naslednja vožnja ni zabeležena.</p>`,
  `<h2>Isti dan po 1. koraku</h2>${h}${sg}${tag('Ocena na podlagi meritev',C.yel)}<p>Isti avtobusi in isti potek dneva, le da na odsekih linije 6 izgubijo manj časa. Predpostavka je, da rumeni pasovi in semaforji pomagajo vsem avtobusom na teh odsekih, ne le liniji 6.</p><div class="box">${sl}<p style="margin:6px 0 0">V celem dnevu to pomeni <b id="s_all">${nf(calc.all)}</b> prihranjenih ur, od tega <b id="s_6">${nf(calc.six)}</b> na liniji 6. V povprečju vseh proučenih dni bi bilo na liniji 6 <b id="s_a">${nf(15.53*st.sx/100)}</b> ure.</p></div>${live('avtobusov je na poti',late)}${fig([['<span id="s_s">–</span>','prihranjenega časa vožnje do te ure']])}<p class="note">Odhodi z začetne postaje so enaki kot v resnici. Krajši postanki zaradi vstopa pri vseh vratih niso všteti. Koliko izgube bi ukrepi v resnici odpravili, pokaže šele izvedba.</p>`,
  `<h2>Linije mimo centra</h2>${h}${sg}${tag('Prikaz, ne napoved','#ffc2b7')}<p>Štirim linijam iz predloga ZMAJ dodamo avtobus na 10 minut v vsako smer. Današnji avtobusi ostanejo v ozadju, z učinkom 1. koraka.</p>${live('avtobusov linij mimo centra je hkrati na poti',['10 min','med avtobusi v isti smeri'])}`,
  `<h2>Tri glavne linije</h2>${h}${sg}${tag('Prikaz, ne napoved','#ffc2b7')}<p>Na linijah A, B in C vozi 24-metrski avtobus vsake 3 minute. Linijo 6 nadomesti linija A. Linija C se izmenično konča na Barju in Rudniku, zato je na vsakem kraku na 6 minut.</p>${live('vozil glavnih linij in linij mimo centra je hkrati na poti',['3 min','med vozili na glavni liniji'])}`,
@@ -77,7 +93,7 @@ function mapv(){$('simbar').hidden=false;
  if(!S){draw([],[],null);load().then(()=>{if(cur=='simulacija'){pick();render();if(!still)play()}}).catch(()=>{const e=$('siml');if(e)e.textContent='Voženj ni bilo mogoče naložiti. Osvežite stran.'});return}
  const g=st.sims,p=D.plan;
  if(st.simm=='race'){pick();const d=D.lines[6].d[st.simd?0:1];draw([L(d.g.flat(),'#b9c7c2',5)],d.p.map((q,i)=>P(q,'#fff',3.5,{s:'#6d7d77',sw:1.5,z:i&&i<d.p.length-1?1:9,...(!i||i==d.p.length-1||/^(Bavarski dvor|Tobačna|Mercator)$/.test(d.s[i])?{t:d.s[i]}:{})})),['Ista vožnja linije 6',[C.ink,'danes','d'],[C.red,'po 1. koraku','d'],[CA,'A: po 3. koraku, linija A','d']])}
- else if(g<2){const s6=g?[0,1].flatMap(k=>D.lines[6].d[k].g).map(x=>L(x,C.yel,6,{z:1})):[];draw([...D.segs.map(s=>L(s[7],'#cbd8d3',1.6)),...s6],[],['Avtobusi',[dcol(0),'zamuja do 5 minut','d'],[dcol(8),'5–10 minut','d'],[dcol(20),'več kot 10 minut','d'],...(g?[[C.yel,'odseki linije 6']]:[])])}
+ else if(g<2){const s6=g?[0,1].flatMap(k=>D.lines[6].d[k].g).map(x=>L(x,C.yel,6,{z:1})):[];draw([...D.segs.map(s=>L(s[7],'#cbd8d3',1.6)),...s6],[],['Avtobusi',[dcol(0),'zamuja do 5 minut','d'],[dcol(8),'5–10 minut','d'],[dcol(20),'več kot 10 minut','d'],['#8b9b95','čaka na končni postaji','d'],...(g?[[C.yel,'odseki linije 6']]:[])])}
  else{const X=['X1','X2','X3','X4'],l=X.map(k=>L(p[k],C.red,g==2?4:2.5,{d:1}));if(g>2){['C1','C2','C3'].forEach(k=>l.push(L(p[k],'#cfb0d1',6,{z:1})));l.push(L(p.A,'#8fbbb2',6,{z:2}));l.push(g==3?L(p.B,'#a3c0de',6,{z:3}):L(p.T,'#7d8783',7,{z:3}))}
   draw(l,p.nodes.map(n=>P([n[1],n[2]],'#fff',4,{s:C.ink,sw:2,t:n[0],z:n[0]=='Bavarski dvor'?20:5})),[`${g}. korak, prikaz`,...(g>2?[[C.A,'A','d'],...(g==3?[[C.B,'B','d']]:[[C.ink,'T, tramvaj','d']]),[C.C,'C','d']]:[]),[C.red,'linije mimo centra','d'],['#93a39d','današnji avtobusi','d']])}
  bar();frame()}
