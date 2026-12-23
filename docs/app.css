@@ -91,7 +91,7 @@ ul{padding-left:20px;margin:0 0 12px}li{margin:6px 0}
 .doc .days>div{background:var(--soft);border-top:5px solid var(--yel);padding:14px 16px}.doc .days h3{margin:0 0 6px}
 .doc .ch{display:grid;grid-template-columns:150px minmax(0,1fr)!important;gap:10px;align-items:center;font-size:14px;line-height:1.25;padding:2px 0}
 .doc .ch .b{display:flex;align-items:center;white-space:nowrap}.doc .ch .b>i{height:16px;flex:none}.doc .ch.k .b>i{height:26px}.doc .ch .b>b{margin-left:8px}.doc .ch.k .b>b{font-size:16px}
-.doc .ch .b>i:first-child:nth-last-child(n){max-width:74%}
+.doc .ch.k .b{padding-right:116px}.doc .ch .b>i:first-child:nth-last-child(n){max-width:74%}
 .doc table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4;margin:8px 0 14px;table-layout:auto}
 .doc th{text-align:left;color:var(--mute);font-weight:600;width:auto!important}.doc td,.doc th{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .doc .num td:not(:first-child),.doc .num th:not(:first-child){text-align:right}
@@ -103,7 +103,7 @@ ul{padding-left:20px;margin:0 0 12px}li{margin:6px 0}
 @media(max-width:1000px){#app.wide .doc .city{grid-template-columns:1fr 1fr}.doc .city p{grid-column:1/-1}}
 @media(max-width:820px){
  #app,#app.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:40dvh minmax(0,1fr)}
- #app[data-v=simulacija]{grid-template-rows:48dvh minmax(0,1fr)}#app[data-v=izvedba]{grid-template-rows:25dvh minmax(0,1fr)}#app[data-v=izvedba] #find{display:none}
+ #app[data-v=simulacija]{grid-template-rows:48dvh minmax(0,1fr)}#app[data-v=izvedba]{grid-template-rows:max(25dvh,210px) minmax(0,1fr)}#app[data-v=izvedba] #find{display:none}
  #stage{grid-row:1}#panel{grid-row:2;box-shadow:0 -2px 10px #0002}
  header{padding:10px 0 10px 16px}h1{font-size:17px;margin:0 0 8px}
  #nav .g{padding-right:16px;gap:8px;font-size:14px}#nav .g a{padding:10px 0 8px}#nav .s{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;padding-right:16px;scrollbar-width:none}#nav .s a{padding:12px 13px;border-radius:22px;flex:none}
@@ -143,3 +143,6 @@ header{position:relative}#pdf{position:absolute;right:24px;top:17px;color:#fff;f
 .tr{background:#edf1ef;border-radius:10px;padding:12px 14px;margin:0 0 14px}.tr>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tr button{border:0;background:none;text-decoration:underline;font-size:14px;padding:6px 2px}.tr>div>span{white-space:nowrap}.tm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.tm span{font-size:13px;color:var(--mute)}.tm b{display:block;font-size:26px;line-height:1.1;color:var(--deep)}
 .lc button{background:var(--lc);color:var(--lt)}.lc button[aria-pressed=true]{background:var(--lc);color:var(--lt);box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--ink,#0d1f1b)}.lc{gap:9px 8px}
 .box.my h3{margin:0 0 8px;color:var(--deep)}.box.my .sf{margin:0 0 10px}.box.my .chips button{background:#fff}
+#view .row{width:calc(100% + 16px);min-width:0}#view .row>span{overflow-wrap:anywhere}
+@media(max-width:370px){.figs{gap:14px 10px}.figs b{font-size:21px}}
+@media(max-width:350px){.sw{gap:2px;padding:3px}.sw button{font-size:12.5px;padding:8px 2px}#nav .g{font-size:13px;gap:5px}#app[data-v=izvedba] #legend{display:none}}
