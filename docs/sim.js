@@ -41,7 +41,7 @@ const byHour=()=>{const o=[];for(let h=6;h<20;h++){const q=pick(h);o.push([h,q?q
 const hours=()=>{const o=byHour(),m=Math.max(...o.map(x=>x[1]||0));return o.map(([h,v])=>`<button data-k="simh" data-v="${h}" aria-label="${h}. ura: ${v==null?'ni podatka':ms(v)}" title="${h}. ura: ${v==null?'ni podatka':ms(v)}" class="${h==st.simh?'on':''}"><span>${v==null?'':nf(v/60)}</span><u style="height:${Math.round((v||0)/m*78)}px"></u><em>${h}</em></button>`).join('')};
 function raceAt(j,s){race.cv??=[curve(race.a,race.A),curve(race.b,race.B)];race.path??=mk(race.p[2].slice(race.r[1]).flatMap(k=>S.g[k]));const km=j==2?Math.min(race.L,s/.18):along(race.cv[j],j?race.B:race.A,s);return{km,xy:at(race.path,km/race.L)}}
 function frameRace(){if(!race){put([]);return}const F=[];
- [[race.A,C.ink,'danes',st.simd?'bottom':'top'],[race.B,C.red,'po 1. koraku',st.simd?'top':'bottom'],[race.C,CA,'po 3. koraku','right']].forEach(([Z,c,nm,an],j)=>{const{km,xy}=raceAt(j,rt);F.push(B(xy,c,[11,9,8][j],'',{z:j,t:nm,an}));
+ [[race.A,C.ink,'danes',st.simd?'bottom':'top'],[race.B,C.red,'po 1. koraku',st.simd?'top':'bottom'],[race.C,CA,'A','center']].forEach(([Z,c,nm,an],j)=>{const{km,xy}=raceAt(j,rt);F.push(B(xy,c,[11,9,15][j],'',{z:j,t:nm,an}));
   const e=$('rb'+j);if(e)e.style.width=km/race.L*100+'%';txt('rs'+j,rt>=Z?'na cilju po '+ms(Z):'na poti '+ms(rt))});
  put(F.reverse());txt('simt',ms(rt)||'0 s');const z=$('simr');if(z&&(document.activeElement!==z||on))z.value=rt;
  const q=[[race.C,'linija A'],[race.B,'avtobus po 1. koraku']].filter(x=>rt>=x[0]).sort((a,b)=>a[0]-b[0]);
@@ -76,7 +76,7 @@ ${race?`<div class="race"><div><b>Danes</b><span id="rs0"></span></div><i><u id=
 function mapv(){$('simbar').hidden=false;
  if(!S){draw([],[],null);load().then(()=>{if(cur=='simulacija'){pick();render();if(!still)play()}}).catch(()=>{const e=$('siml');if(e)e.textContent='Voženj ni bilo mogoče naložiti. Osvežite stran.'});return}
  const g=st.sims,p=D.plan;
- if(st.simm=='race'){pick();const d=D.lines[6].d[st.simd?0:1];draw([L(d.g.flat(),'#b9c7c2',5)],d.p.map((q,i)=>P(q,'#fff',3.5,{s:'#6d7d77',sw:1.5,z:i&&i<d.p.length-1?1:9,...(!i||i==d.p.length-1||/^(Bavarski dvor|Tobačna|Mercator)$/.test(d.s[i])?{t:d.s[i]}:{})})),['Ista vožnja linije 6',[C.ink,'danes','d'],[C.red,'po 1. koraku','d'],[CA,'po 3. koraku, linija A','d']])}
+ if(st.simm=='race'){pick();const d=D.lines[6].d[st.simd?0:1];draw([L(d.g.flat(),'#b9c7c2',5)],d.p.map((q,i)=>P(q,'#fff',3.5,{s:'#6d7d77',sw:1.5,z:i&&i<d.p.length-1?1:9,...(!i||i==d.p.length-1||/^(Bavarski dvor|Tobačna|Mercator)$/.test(d.s[i])?{t:d.s[i]}:{})})),['Ista vožnja linije 6',[C.ink,'danes','d'],[C.red,'po 1. koraku','d'],[CA,'A: po 3. koraku, linija A','d']])}
  else if(g<2){const s6=g?[0,1].flatMap(k=>D.lines[6].d[k].g).map(x=>L(x,C.yel,6,{z:1})):[];draw([...D.segs.map(s=>L(s[7],'#cbd8d3',1.6)),...s6],[],['Avtobusi',[dcol(0),'zamuja do 5 minut','d'],[dcol(8),'5–10 minut','d'],[dcol(20),'več kot 10 minut','d'],...(g?[[C.yel,'odseki linije 6']]:[])])}
  else{const X=['X1','X2','X3','X4'],l=X.map(k=>L(p[k],C.red,g==2?4:2.5,{d:1}));if(g>2){['C1','C2','C3'].forEach(k=>l.push(L(p[k],'#cfb0d1',6,{z:1})));l.push(L(p.A,'#8fbbb2',6,{z:2}));l.push(g==3?L(p.B,'#a3c0de',6,{z:3}):L(p.T,'#7d8783',7,{z:3}))}
   draw(l,p.nodes.map(n=>P([n[1],n[2]],'#fff',4,{s:C.ink,sw:2,t:n[0],z:n[0]=='Bavarski dvor'?20:5})),[`${g}. korak, prikaz`,...(g>2?[[C.A,'A','d'],...(g==3?[[C.B,'B','d']]:[[C.ink,'T, tramvaj','d']]),[C.C,'C','d']]:[]),[C.red,'linije mimo centra','d'],['#93a39d','današnji avtobusi','d']])}
