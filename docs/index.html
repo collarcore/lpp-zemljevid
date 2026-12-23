@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>Boljši avtobusi za Ljubljano: zemljevid</title>
+<meta name="description" content="Poglejte, kje so avtobusi polni, kje zamujajo in kako bi jih v štirih korakih pohitrili. Podatki LPP za leto 2025 na zemljevidu Ljubljane.">
+<link rel="canonical" href="https://collarcore.github.io/lpp-zemljevid/">
+<meta name="author" content="Ceris Aria Velcl">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sl_SI">
+<meta property="og:site_name" content="Boljši avtobusi za Ljubljano">
+<meta property="og:title" content="Kje v Ljubljani obstanejo avtobusi">
+<meta property="og:description" content="Poglejte, kje so avtobusi polni, kje zamujajo in kako bi jih v štirih korakih pohitrili. Podatki LPP za leto 2025 na zemljevidu Ljubljane.">
+<meta property="og:url" content="https://collarcore.github.io/lpp-zemljevid/">
+<meta property="og:image" content="https://collarcore.github.io/lpp-zemljevid/predogled.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zemljevid Ljubljane z obarvanimi počasnimi avtobusnimi odseki in napisom Boljši avtobusi za Ljubljano">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#00463c">
+<link rel="icon" type="image/svg+xml" href="ikone/ikona.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="ikone/ikona-32.png">
+<link rel="apple-touch-icon" href="ikone/ikona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Avtobusi LJ">
+<meta name="nacrt" content="nacrt.pdf">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <header><h1>Boljši avtobusi za Ljubljano</h1><nav id="nav" aria-label="Poglavja"></nav></header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <div id="stage" role="region" aria-label="Zemljevid Ljubljane">
+    <div id="map"></div>
+    <div id="find"><input id="q" type="search" placeholder="Poišči postajo" aria-label="Poišči postajo" autocomplete="off"><ul id="hits" hidden></ul></div>
+    <div id="simbar" hidden></div>
+    <div id="legend"></div>
+    <div id="card" hidden></div>
+    <p id="load">Nalagam zemljevid …</p>
+  </div>
+</div>
+<script src="lib/maplibre-gl.js"></script>
+<script src="i18n.js"></script>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
