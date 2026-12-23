@@ -27,6 +27,8 @@ const lw=(k,x=0)=>['interpolate',['exponential',1.4],['zoom'],10,['+',['*',['get
 const off=['interpolate',['linear'],['zoom'],10,['*',['get','o'],.4],13,['get','o'],16,['*',['get','o'],2.2]];
 const src=(minzoom,maxzoom,bounds)=>({type:'vector',tiles:['pak://{z}/{x}/{y}'],minzoom,maxzoom,bounds,attribution:'<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, podatki <a href="https://data.lpp.si">LPP</a>'});
 const empty={type:'FeatureCollection',features:[]};
+/* manjše postaje v treh stopnjah po številu validacij: večje se pokažejo prej */
+const TR3=[0,1,2],tier=v=>v>=600?0:v>=200?1:2;
 const style=()=>({version:8,sources:{base:src(10,13,[14.30,45.95,14.72,46.18]),core:src(14,14,[14.42,46.01,14.62,46.12]),sel:{type:'geojson',data:empty},bus:{type:'geojson',data:empty},all:{type:'geojson',data:empty},ln:{type:'geojson',data:empty},pt:{type:'geojson',data:empty}},layers:[
   {id:'bg',type:'background',paint:{'background-color':'#f3f5f1'}},
   {id:'wood',type:'fill',source:'base','source-layer':'landcover',paint:{'fill-color':'#e3ebdc'}},
@@ -42,9 +44,9 @@ const style=()=>({version:8,sources:{base:src(10,13,[14.30,45.95,14.72,46.18]),c
   {id:'line',type:'line',source:'ln',filter:['!',['has','d']],layout:{'line-cap':'round','line-join':'round','line-sort-key':['get','z']},paint:{'line-color':['get','c'],'line-width':lw('w'),'line-offset':off}},
   {id:'sell',type:'line',source:'sel',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':C.ink,'line-width':['interpolate',['linear'],['zoom'],10,2,14,3.5],'line-gap-width':['interpolate',['linear'],['zoom'],10,6,14,16]}},
   {id:'selp',type:'circle',source:'sel',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':26,'circle-color':C.yel,'circle-opacity':.45,'circle-stroke-color':C.ink,'circle-stroke-width':2.5}},
-  {id:'sdot',type:'circle',source:'all',minzoom:12.6,paint:{'circle-color':'#ffffff','circle-radius':['interpolate',['linear'],['zoom'],12.6,2.4,15,5],'circle-stroke-color':'#5d6e68','circle-stroke-width':['interpolate',['linear'],['zoom'],12.6,1.2,15,2]}},
+  ...TR3.map(k=>({id:'sdot'+k,type:'circle',source:'all',minzoom:13,paint:{'circle-color':'#ffffff','circle-radius':['interpolate',['linear'],['zoom'],12,2,15.5,5],'circle-stroke-color':'#5d6e68','circle-stroke-width':['interpolate',['linear'],['zoom'],12,1,15.5,2]}})),
   {id:'dot',type:'circle',source:'pt',layout:{'circle-sort-key':['get','z']},paint:{'circle-color':['get','c'],'circle-radius':['interpolate',['exponential',1.4],['zoom'],10,['*',['get','r'],.55],13,['get','r'],16,['*',['get','r'],1.7]],'circle-stroke-color':['get','s'],'circle-stroke-width':['get','sw'],'circle-opacity':['get','a']}},
-  {id:'slab',type:'symbol',source:'all',minzoom:12.6,layout:{'text-field':['get','t'],'text-font':['AlloMap'],'text-size':['interpolate',['linear'],['zoom'],12.6,11,15,13],'text-variable-anchor':['left','right','bottom','top'],'text-radial-offset':.75,'text-justify':'auto','symbol-sort-key':['-',0,['get','v']],'text-max-width':8,'text-padding':4},paint:{'text-color':'#42524d','text-halo-color':'#ffffff','text-halo-width':1.6}},
+  ...TR3.map(k=>({id:'slab'+k,type:'symbol',source:'all',minzoom:13,layout:{'text-field':['get','t'],'text-font':['AlloMap'],'text-size':['interpolate',['linear'],['zoom'],13,11,16,13],'text-variable-anchor':['left','right','bottom','top'],'text-radial-offset':.75,'text-justify':'auto','symbol-sort-key':['-',0,['get','v']],'text-max-width':8,'text-padding':9},paint:{'text-color':'#42524d','text-halo-color':'#ffffff','text-halo-width':1.6}})),
   {id:'busc',type:'circle',source:'bus',layout:{'circle-sort-key':['get','z']},paint:{'circle-color':['get','c'],'circle-radius':['interpolate',['linear'],['zoom'],10,['*',['get','r'],.45],12,['*',['get','r'],.72],14,['*',['get','r'],1.15]],'circle-stroke-color':'#ffffff','circle-stroke-width':1.2}},
   {id:'busn',type:'symbol',source:'bus',filter:['!=',['get','n'],''],minzoom:12.3,layout:{'text-field':['get','n'],'text-font':['AlloMap'],'text-size':['interpolate',['linear'],['zoom'],12,['case',['>',['length',['get','n']],2],6.5,9],14,['case',['>',['length',['get','n']],2],10,13]],'text-allow-overlap':false,'text-padding':0,'symbol-sort-key':['-',0,['get','z']]},paint:{'text-color':'#ffffff'}},
   {id:'lab',type:'symbol',source:'pt',filter:['has','t'],layout:{'text-field':['get','t'],'text-font':['AlloMap'],'text-size':['coalesce',['get','ts'],13],'text-variable-anchor':['left','right','bottom','top'],'text-radial-offset':['get','ro'],'text-justify':'auto','symbol-sort-key':['-',0,['get','z']],'text-max-width':9,'text-padding':3},paint:{'text-color':['coalesce',['get','tc'],'#0d1f1b'],'text-halo-color':'#ffffff','text-halo-width':1.8}},
@@ -55,14 +57,14 @@ const P=(p,c,r,q={})=>({type:'Feature',geometry:{type:'Point',coordinates:p},pro
 const fc=f=>{if(I18.on)f.forEach(x=>{if(x.properties.t&&!x.properties.tr){x.properties.t=TR(x.properties.t);x.properties.tr=1}});return{type:'FeatureCollection',features:f}};
 /* postaje, ki jih pogled sam ne izriše ali ne poimenuje, se pokažejo ob približanju */
 let allSet=false;
-function small(p){if(!allSet){allSet=true;map.getSource('all').setData({type:'FeatureCollection',features:D.stops.map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s[1],s[2]]},properties:{t:s[0],id:s[0],v:s[3]}}))})}
+function small(p){if(!allSet){allSet=true;map.getSource('all').setData({type:'FeatureCollection',features:D.stops.map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s[1],s[2]]},properties:{t:s[0],id:s[0],v:s[3],k:tier(s[3])}}))})}
  const f=new Set(),g=new Set();p.forEach(x=>{const q=x.properties,n=byName[q.id||q.t]?.[0];if(n){f.add(n);if(q.t)g.add(n)}});
- map.setFilter('sdot',['!',['in',['get','id'],['literal',[...f]]]]);map.setFilter('slab',['!',['in',['get','id'],['literal',[...g]]]])}
+ const no=a=>['!',['in',['get','id'],['literal',[...a]]]];TR3.forEach(k=>{map.setFilter('sdot'+k,['all',['==',['get','k'],k],no(f)]);map.setFilter('slab'+k,['all',['==',['get','k'],k],no(g)])})}
 function draw(l,p,leg){if(map&&map.getSource('ln')){map.moveLayer('dash',cur=='postaja'||cur=='ukrepi'?'sell':'case');map.getSource('ln').setData(fc(l));map.getSource('pt').setData(fc(p));small(p)}
   $('legend').innerHTML=leg?`<b>${leg[0]}</b>`+leg.slice(1).map(([c,t,k])=>`<span><i class="${k||''}" style="${k=='k'?'--c':'background'}:${c}"></i>${t}</span>`).join(''):'';typo($('legend'));map?.resize()}
 function fit(cs,max=14.5,crd=0){if(!map||!cs.length)return;const b=new maplibregl.LngLatBounds();cs.forEach(c=>b.extend(c));const s=innerWidth<821;const o={padding:s?{top:66,bottom:crd?Math.max(24,Math.min($('card').offsetHeight+24-$('legend').offsetHeight,$('map').clientHeight-125)):24,left:30,right:44}:{top:$('simbar').hidden?80:140,bottom:Math.max(60,$('legend').offsetHeight+36),left:50,right:90},maxZoom:max,duration:still?0:700},z=map.cameraForBounds(b,o)?.zoom??11;
  /* imena manjših postaj: ko uporabnik približa zemljevid, v pogledu ene postaje pa takoj */
- const m=cur=='postaja'?12.4:Math.min(14,Math.max(12.4,z+.35));for(const l of['sdot','slab'])map.setLayerZoomRange(l,m,24);map.fitBounds(b,o)}
+ TR3.forEach(k=>{const m=[13,13.9,14.7][k],n=cur=='postaja'?m:Math.min(m+.5,Math.max(m,z+[.6,1.3,2][k]));map.setLayerZoomRange('slab'+k,n,24);map.setLayerZoomRange('sdot'+k,n-.5,24)});map.fitBounds(b,o)}
 const city=()=>fit([[14.435,46.012],[14.60,46.112]]);
 const all=d=>d.g.flat();
 
@@ -358,7 +360,7 @@ document.addEventListener('keydown',e=>{const h={q:'hits',myq:'myh',myd:'mye'}[e
  await new Promise((r,j)=>{map.once('style.load',r);map.once('error',e=>{if(!map.isStyleLoaded())j(e.error)})});
  $('load').remove();if(innerWidth<821)map.once('idle',()=>{const x=document.querySelector('.maplibregl-ctrl-attrib');x?.classList.remove('maplibregl-compact-show');x?.removeAttribute('open')});
  addEventListener('hashchange',go);go();
- const hit=e=>{const p=e.point,r=9;return map.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:['dot','sdot','line']}).filter(f=>f.properties.id||f.properties.si!=null).sort((a,b)=>(b.properties.id?1:0)-(a.properties.id?1:0)||Math.hypot(...px(a,p))-Math.hypot(...px(b,p)))[0]};
+ const hit=e=>{const p=e.point,r=9;return map.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:['dot',...TR3.map(k=>'sdot'+k),'line']}).filter(f=>f.properties.id||f.properties.si!=null).sort((a,b)=>(b.properties.id?1:0)-(a.properties.id?1:0)||Math.hypot(...px(a,p))-Math.hypot(...px(b,p)))[0]};
  const px=(f,p)=>{if(f.geometry.type!='Point')return[0,0];const q=map.project(f.geometry.coordinates);return[q.x-p.x,q.y-p.y]};
  map.on('click',e=>{const f=hit(e);if(!f){closeCard();return}if(cur=='postaja'&&f.properties.id){st.my=byName[f.properties.id][0];saveHash();$('view').scrollTop=0;render();return}f.properties.id?stopCard(f.properties.id):segCard(f.properties.si)});
  map.on('mousemove',e=>{map.getCanvas().style.cursor=hit(e)?'pointer':''});
