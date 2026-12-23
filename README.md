@@ -65,7 +65,9 @@ Naslov se spreminja z izbiro, zato lahko delite točno določen pogled:
 
 ## Avtorstvo
 
-Ceris Aria Velcl, [GitHub](https://github.com/collarcore), ceris.velcl@gmail.com
+Zamisel, načrt in urejanje: Ceris Aria Velcl, [GitHub](https://github.com/collarcore), ceris.velcl@gmail.com
+
+Analiza podatkov, koda in oblikovanje so nastali s pomočjo orodja Claude (Anthropic).
 
 Zaradi preglednosti: članstvo v Piratih in Mladih Piratih. Načrt je samostojen predlog in ne uradno stališče stranke.
 
