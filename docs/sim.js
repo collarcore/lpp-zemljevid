@@ -15,6 +15,8 @@ const saved=s=>{let a=0,b=ev.length;while(a<b){const q=a+b>>1;ev[q]<=s?a=q+1:b=q
 function load(){return loading??=get('data/sim.json').then(j=>{S=j;geo=S.g.map(g=>g&&mk(g));T0=S.r.map(r=>run(r,0));prev=S.r.map(()=>-1);S.r.forEach((r,i)=>{if(r[5]>=0)prev[r[5]]=i});calc();
   const p=D.plan,X=['X1','X2','X3','X4'].map(k=>({g:mk(p[k]),h:600,c:C.red,n:'',s:[2,3,4]}));
   syn=[...X,{g:mk(p.A),h:180,c:C.A,n:'A',s:[3,4]},{g:mk(p.B),h:180,c:C.B,n:'B',s:[3]},{g:mk(p.C1.concat(p.C2)),h:360,c:C.C,n:'C',s:[3,4]},{g:mk(p.C1.concat(p.C3)),h:360,o:180,c:C.C,n:'C',s:[3,4]},{g:mk(p.T),h:180,c:C.ink,n:'T',s:[4]}]}).catch(e=>{loading=null;throw e})}
+/* zamudo kažeta barva in velikost, pri največji še temen rob */
+const drad=m=>m<=5?7.5:m<=10?10.5:13.5;
 const dcol=m=>m<=5?'#00594c':m<=10?'#e09a00':'#d93a2b';
 /* cela pot vzorca in razdalje do postaj; kjer pot manjka, postaji poveže ravna črta */
 let path=[];
@@ -37,7 +39,7 @@ function frame(){if(!S)return;
  const g=st.sims,T=g?T1:T0,f=[];let n=0,l=0;
  const F=Math.max(12,spN*.9),skip=i=>g>2&&S.p[S.r[i][0]][0]=='6';
  for(let i=0;i<S.r.length;i++){const r=S.r[i];if(r[2]-F>t)break;if(r[5]<0&&T[i][T[i].length-1]+F<t||skip(i))continue;const w=where(i,T,t,F,skip);if(!w)continue;const ln=S.p[r[0]][0];let a=0;if(w.go){let b=T[i].length-1;while(b-a>1){const q=a+b>>1;T[i][q]<=t?a=q:b=q}}else if(t>T[i][0])a=T[i].length-1;
-  const d=r[4][Math.min(a+1>>1,r[4].length-1)]-(T0[i][a]-T[i][a])/60;if(w.go){n++;if(d>5)l++}const op=w.o*(1-.35*w.wait);f.push(g>1?B(w.p,'#93a39d',4.5-1.5*w.wait,'',{o:op}):B(w.p,w.wait>.5?'#8b9b95':dcol(d),9-3*w.wait,w.wait>.4?'':ln,{z:w.wait>.5?0:d>5?2:1,o:op}))}
+  const d=r[4][Math.min(a+1>>1,r[4].length-1)]-(T0[i][a]-T[i][a])/60;if(w.go){n++;if(d>5)l++}const op=w.o*(1-.35*w.wait);f.push(g>1?B(w.p,'#93a39d',4.5-1.5*w.wait,'',{o:op}):B(w.p,w.wait>.5?'#8b9b95':dcol(d),w.wait>.5?6:drad(d),w.wait>.4?'':ln,{z:w.wait>.5?0:d>5?2:1,o:op,...(w.wait<.5&&d>10?{s:C.ink}:{})}))}
  let q=0;for(const y of syn){if(!y.s.includes(g))continue;const D_=y.g.n/V20;for(const rev of[0,1])for(let u=((t-(y.o||0)-rev*y.h/2)%y.h+y.h)%y.h;u<D_;u+=y.h){if(t-u<A0)break;q++;f.push(B(at(y.g,rev?1-u/D_:u/D_),y.c,y.n?10:8,y.n,{z:5,o:Math.min(ease(u/F),ease((D_-u)/F))}))}}
  put(f);txt('simt',hm(t));const s=$('simr');if(s&&document.activeElement!==s||on)s.value=t;
  txt('s_n',n0(g>1?q:n));txt('s_l',n?Math.round(l/n*100)+' %':'–');if(g==1)txt('s_s',nf(saved(t))+' h')}
@@ -93,7 +95,7 @@ function mapv(){$('simbar').hidden=false;
  if(!S){draw([],[],null);load().then(()=>{if(cur=='simulacija'){pick();render();if(!still)play()}}).catch(()=>{const e=$('siml');if(e)e.textContent='Voženj ni bilo mogoče naložiti. Osvežite stran.'});return}
  const g=st.sims,p=D.plan;
  if(st.simm=='race'){pick();const d=D.lines[6].d[st.simd?0:1];draw([L(d.g.flat(),'#b9c7c2',5)],d.p.map((q,i)=>P(q,'#fff',3.5,{s:'#6d7d77',sw:1.5,z:i&&i<d.p.length-1?1:9,...(!i||i==d.p.length-1||/^(Bavarski dvor|Tobačna|Mercator)$/.test(d.s[i])?{t:d.s[i]}:{})})),['Ista vožnja linije 6',[C.ink,'danes','d'],[C.red,'po 1. koraku','d'],[CA,'A: po 3. koraku, linija A','d']])}
- else if(g<2){const s6=g?[0,1].flatMap(k=>D.lines[6].d[k].g).map(x=>L(x,C.yel,6,{z:1})):[];draw([...D.segs.map(s=>L(s[7],'#cbd8d3',1.6)),...s6],[],['Avtobusi',[dcol(0),'zamuja do 5 minut','d'],[dcol(8),'5–10 minut','d'],[dcol(20),'več kot 10 minut','d'],['#8b9b95','čaka na končni postaji','d'],...(g?[[C.yel,'odseki linije 6']]:[])])}
+ else if(g<2){const s6=g?[0,1].flatMap(k=>D.lines[6].d[k].g).map(x=>L(x,C.yel,6,{z:1})):[];draw([...D.segs.map(s=>L(s[7],'#cbd8d3',1.6)),...s6],[],['Avtobusi',[dcol(0)+';transform:scale(.7)','zamuja do 5 minut','d'],[dcol(8),'5–10 minut','d'],[dcol(20)+';transform:scale(1.3);box-shadow:0 0 0 1.5px #0d1f1b','več kot 10 minut','d'],['#8b9b95','čaka na končni postaji','d'],...(g?[[C.yel,'odseki linije 6']]:[])])}
  else{const X=['X1','X2','X3','X4'],l=X.map(k=>L(p[k],C.red,g==2?4:2.5,{d:1}));if(g>2){['C1','C2','C3'].forEach(k=>l.push(L(p[k],'#cfb0d1',6,{z:1})));l.push(L(p.A,'#8fbbb2',6,{z:2}));l.push(g==3?L(p.B,'#a3c0de',6,{z:3}):L(p.T,'#7d8783',7,{z:3}))}
   draw(l,p.nodes.map(n=>P([n[1],n[2]],'#fff',4,{s:C.ink,sw:2,t:n[0],z:n[0]=='Bavarski dvor'?20:5})),[`${g}. korak, prikaz`,...(g>2?[[C.A,'A','d'],...(g==3?[[C.B,'B','d']]:[[C.ink,'T, tramvaj','d']]),[C.C,'C','d']]:[]),[C.red,'linije mimo centra','d'],['#93a39d','današnji avtobusi','d']])}
  bar();frame()}

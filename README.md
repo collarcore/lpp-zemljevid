@@ -35,6 +35,8 @@ Naslov se spreminja z izbiro, zato lahko delite točno določen pogled:
 ## Vsebina
 
 - `docs/index.html`, `app.css`, `app.js`: aplikacija
+- Zavihki so v petih skupinah. Vrstni red določa seznam `SK5` v `app.js`.
+- V pogledu Moja postaja je mogoče shraniti sliko za objavo. Nastane v brskalniku in se nikamor ne pošlje.
 - `docs/i18n.js`, `docs/data/en.json`: angleška različica. Slovensko besedilo je vir. Ko ga spremenite, dodajte prevod, sicer se v angleški različici pokaže slovensko.
 - `docs/sim.js`, `docs/data/sim.json`: simulacija in posnetek voženj
 - `docs/data/podatki.json`: izračuni po postajah, odsekih in linijah
