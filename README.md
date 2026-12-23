@@ -16,10 +16,6 @@ python3 -m http.server -d docs
 
 Nato odprite http://localhost:8000. Stran nima gradnje in ne kliče zunanjih strežnikov.
 
-## Preden objavite
-
-V PDF-ju (`docs/nacrt.pdf`) je na naslovnici in 1. strani še nadomestek `[naslov bo dodan]`. Zamenjajte ga z različico, ki vsebuje končni naslov.
-
 ## Predogled povezave
 
 Predogled za družbena omrežja uporablja naslov `https://collarcore.github.io/lpp-zemljevid/`. Če bo stran na drugem naslovu, ga zamenjajte v glavi datoteke `docs/index.html`.
@@ -77,3 +73,14 @@ Zaradi preglednosti: članstvo v Piratih in Mladih Piratih. Načrt je samostojen
 - Postaje in poti linij: LPP, data.lpp.si
 - Manjkajoči deli poti in okvirne linije: OSRM
 - MapLibre GL JS (BSD-3-Clause), pisava Allo (OFL-1.1)
+
+## Licenca
+
+- **Koda** (`docs/*.html`, `*.css`, `*.js`): [MIT](LICENSE)
+- **Besedila, prevodi, oblikovani zemljevidi in oba PDF-ja**: [CC BY 4.0](LICENSE-CC-BY-4.0). Ob uporabi navedite: »Ceris Aria Velcl, Boljši avtobusi za Ljubljano, CC BY 4.0« in povezavo do te strani ter označite spremembe. Na zemljevidih ohranite tudi navedbo © OpenStreetMap.
+
+Licenci **ne veljata** za:
+
+- podatke LPP in datoteke, izračunane iz njih (`docs/data/podatki.json`, `sim.json`, `cas.json`, `pr.json`, `kor.json`, `od-do-*.json`). Zanje veljajo pogoji LPP.
+- podlago zemljevida in geometrijo iz OpenStreetMap (`docs/data/tiles-*.json`), za katero velja ODbL
+- vsebino mape `docs/lib`, kjer imata MapLibre GL JS in pisava Allo svoji licenci
