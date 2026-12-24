@@ -146,3 +146,5 @@ header{position:relative}#pdf{position:absolute;right:24px;top:17px;color:#fff;f
 #view .row{width:calc(100% + 16px);min-width:0}#view .row>span{overflow-wrap:anywhere}
 @media(max-width:370px){.figs{gap:14px 10px}.figs b{font-size:21px}}
 @media(max-width:350px){.sw{gap:2px;padding:3px}.sw button{font-size:12.5px;padding:8px 2px}#nav .g{font-size:13px;gap:5px}#app[data-v=izvedba] #legend{display:none}}
+.cps{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+#hr+.sw{margin-top:10px}
