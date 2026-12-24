@@ -26,7 +26,7 @@ const I18={on:false,d:null,names:null,miss:new Map(),keep:new Map(),ob:null,
   e=e.replace(/(\d) (min|minutes?|seconds?|hours?|km|m|s|h|million|billion|cm|days?|years?|points?)\b/g,'$1\u00a0$2').replace(/(\d)([–-])(\d)/g,'$1$2\u2060$3');
   e=e.replace(/<(\/?)([\ue100-\ue1ff])(\/?)>/g,(_,a,b)=>{const t=T[b.charCodeAt(0)-0xe101];return a?t[1]:t[0]});
   if(!this.keep.has(el))this.keep.set(el,el.innerHTML);el.innerHTML=lead+e+tail},
- walk(el){if(el.nodeType==3){if(el.parentElement)this.walk(el.parentElement);return}if(el.nodeType!=1||el.id=='lang'||/^(SCRIPT|STYLE|CANVAS)$/i.test(el.localName)||el.closest?.('.maplibregl-ctrl-attrib'))return;
+ walk(el){if(el.nodeType==3){if(el.parentElement)this.walk(el.parentElement);return}if(el.nodeType!=1||el.id=='lang'||/^(SCRIPT|STYLE|NOSCRIPT)$/i.test(el.localName)||el.closest?.('.maplibregl-ctrl-attrib'))return;
   for(const a of['aria-label','placeholder','title','alt']){const v=el.getAttribute(a);if(v){const e=this.tr(v);if(e!==v){if(!this.keep.has(el))this.keep.set(el,null);(el._a??={})[a]??=v;el.setAttribute(a,e)}}}
   if([...el.childNodes].some(n=>n.nodeType==3&&/[\p{L}\d]/u.test(n.data))){el.querySelectorAll('[aria-label],[title],[alt],[placeholder]').forEach(q=>{for(const a of['aria-label','placeholder','title','alt'])if(q.hasAttribute(a))q.setAttribute(a,this.tr(q.getAttribute(a)))});this.unit(el)}
   else[...el.children].forEach(c=>this.walk(c))},

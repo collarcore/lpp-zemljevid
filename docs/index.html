@@ -26,10 +26,13 @@
 <meta name="apple-mobile-web-app-title" content="Avtobusi LJ">
 <meta name="nacrt" content="nacrt.pdf">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="lib/maplibre-gl.css">
-<link rel="stylesheet" href="app.css">
+<link rel="preload" as="fetch" href="data/podatki.json?v=d448a50e" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="lib/allo.woff2" crossorigin>
+<link rel="stylesheet" href="lib/maplibre-gl.css?v=d448a50e">
+<link rel="stylesheet" href="app.css?v=d448a50e">
 </head>
 <body>
+<noscript><p style="padding:24px">Za zemljevid je potreben JavaScript. Celoten načrt je na voljo tudi <a href="nacrt.pdf">v PDF</a>.</p></noscript>
 <div id="app">
   <div id="panel">
     <header><h1>Boljši avtobusi za Ljubljano</h1><nav id="nav" aria-label="Poglavja"></nav></header>
@@ -37,16 +40,16 @@
   </div>
   <div id="stage" role="region" aria-label="Zemljevid Ljubljane">
     <div id="map"></div>
-    <div id="find"><input id="q" type="search" placeholder="Poišči postajo" aria-label="Poišči postajo" autocomplete="off"><ul id="hits" hidden></ul></div>
+    <div id="find"><input id="q" type="search" placeholder="Poišči postajo" aria-label="Poišči postajo" autocomplete="off"><ul id="hits" aria-label="Zadetki" hidden></ul></div>
     <div id="simbar" hidden></div>
     <div id="legend"></div>
     <div id="card" hidden></div>
     <p id="load">Nalagam zemljevid …</p>
   </div>
 </div>
-<script src="lib/maplibre-gl.js"></script>
-<script src="i18n.js"></script>
-<script src="sim.js"></script>
-<script src="app.js"></script>
+<script src="lib/maplibre-gl.js?v=d448a50e"></script>
+<script src="i18n.js?v=d448a50e"></script>
+<script src="sim.js?v=d448a50e"></script>
+<script src="app.js?v=d448a50e"></script>
 </body>
 </html>

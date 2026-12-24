@@ -101,8 +101,8 @@ function tick(n){if(!on)return;const d=Math.max(0,Math.min(100,n-last));last=n;i
 function pause(){on=false;cancelAnimationFrame(raf);const b=$('simp');if(b){b.textContent='Predvajaj';b.setAttribute('aria-pressed',false)}frame()}
 function play(){if(!S)return;if(st.simm=='race'&&race&&rt>=race.A)rt=0;on=true;last=performance.now();const b=$('simp');b.textContent='Ustavi';b.setAttribute('aria-pressed',true);cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 const sp=()=>String((st.simm=='race'?spR:spN)/60).replace('.',',');
-function bar(){const b=$('simbar'),r=st.simm=='race';b.hidden=false;b.innerHTML=`<button id="simp" class="act" aria-pressed="${on}">${on?'Ustavi':'Predvajaj'}</button><b id="simt"></b><input id="simr" type="range" aria-label="${r?'Čas od odhoda':'Ura dneva'}" min="${r?0:A0}" max="${r?Math.ceil((race?.A||3600)+20):A1}" step="${r?1:60}" value="${r?rt:t}"><button id="simv" aria-label="Hitrost predvajanja">${sp()} min/s</button>`;
- $('simp').onclick=()=>on?pause():play();$('simr').oninput=e=>{r?rt=+e.target.value:t=+e.target.value;frame()};$('simv').onclick=()=>{if(st.simm=='race')spR={60:120,120:300,300:60}[spR];else spN={30:60,60:120,120:300,300:30}[spN];$('simv').textContent=sp()+' min/s'}}
+function bar(){const b=$('simbar'),r=st.simm=='race';b.hidden=false;b.innerHTML=`<button id="simp" class="act" aria-pressed="${on}">${on?'Ustavi':'Predvajaj'}</button><b id="simt"></b><input id="simr" type="range" aria-label="${r?'Čas od odhoda':'Ura dneva'}" min="${r?0:A0}" max="${r?Math.ceil((race?.A||3600)+20):A1}" step="${r?1:60}" value="${r?rt:t}"><button id="simv" aria-label="Hitrost predvajanja: ${sp()} min/s">${sp()} min/s</button>`;
+ $('simp').onclick=()=>on?pause():play();$('simr').oninput=e=>{r?rt=+e.target.value:t=+e.target.value;frame()};$('simv').onclick=()=>{if(st.simm=='race')spR={60:120,120:300,300:60}[spR];else spN={30:60,60:120,120:300,300:30}[spN];const v=$('simv');v.textContent=sp()+' min/s';v.setAttribute('aria-label',TR('Hitrost predvajanja: '+sp()+' min/s'))}}
 const tag=(x,c)=>`<p><span class="tag" style="background:${c}">${x}</span></p>`;
 const TB=29,cum=()=>{const q=[0,0,0];let v=0;D.pr?.pm.forEach((p,i)=>{if(p){v+=D.stops[i][3];p.forEach((x,k)=>q[k]+=x*D.stops[i][3])}});let a=0;return[0,...q.map(x=>a+=x/(v||1))]};
 /* prihranek na povprečni poti, isti izračun kot v pogledu Prihranek */
@@ -131,7 +131,7 @@ ${race?`<div class="race"><div><b>Danes</b><span id="rs0"></span></div><i><u id=
 function mapv(){$('simbar').hidden=false;
  if(!S){draw([],[],null);load().then(()=>{if(cur=='simulacija'){pick();render();if(!still)play()}}).catch(()=>{const e=$('siml');if(e)e.textContent='Voženj ni bilo mogoče naložiti. Osvežite stran.'});return}
  const g=st.sims,p=D.plan;
- if(st.simm=='race'){fx=null;shownG=null;clearTimeout(fxT);veil(1,0);pick();const d=D.lines[6].d[st.simd?0:1];draw([L(d.g.flat(),'#b9c7c2',5)],d.p.map((q,i)=>P(q,'#fff',3.5,{s:'#6d7d77',sw:1.5,z:i&&i<d.p.length-1?1:9,...(!i||i==d.p.length-1||d.s[i]=='Bavarski dvor'?{t:{'ČRNUČE':'Črnuče','D. MOST P+R':'Dolgi most'}[d.s[i]]||d.s[i],ro:1.15}:{})})),['Ista vožnja linije 6',[C.ink,'danes','d'],[C.red,'1: po 1. koraku','d'],[CA,'3: po 3. koraku, linija A','d']])}
+ if(st.simm=='race'){fx=null;shownG=null;clearTimeout(fxT);veil(1,0);pick();const d=D.lines[6].d[st.simd?0:1];draw([L(d.g.flat(),'#b9c7c2',5)],d.p.map((q,i)=>P(q,'#fff',3.5,{s:'#6d7d77',sw:1.5,z:i&&i<d.p.length-1?1:9,...(!i||i==d.p.length-1||d.s[i]=='Bavarski dvor'?{t:d.s[i]=='D. MOST P+R'?'Dolgi most':d.s[i],ro:1.15}:{})})),['Ista vožnja linije 6',[C.ink,'danes','d'],[C.red,'1: po 1. koraku','d'],[CA,'3: po 3. koraku, linija A','d']])}
  else{swap(g);redraw(()=>net(g,p))}
  bar();frame()}
 function net(g,p){
