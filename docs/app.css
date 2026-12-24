@@ -148,3 +148,6 @@ header{position:relative}#pdf{position:absolute;right:24px;top:17px;color:#fff;f
 @media(max-width:350px){.sw{gap:2px;padding:3px}.sw button{font-size:12.5px;padding:8px 2px}#nav .g{font-size:13px;gap:5px}#app[data-v=izvedba] #legend{display:none}}
 .cps{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 #hr+.sw{margin-top:10px}
+#simbar .act{width:106px;flex:none;text-align:center;padding-left:4px;padding-right:4px}#simt{width:66px;flex:none;text-align:center;font-feature-settings:"tnum"}#simr{min-width:0}#simv{width:82px;flex:none;text-align:center}
+#s_n,#s_l,#s_s,#s_z,.race span{font-feature-settings:"tnum";font-variant-numeric:tabular-nums}.race span{white-space:nowrap}#rd{min-height:2.7em;line-height:1.35}
+@media(max-width:820px){#simbar .act{width:92px}#simt{width:54px}#simv{width:74px}}
