@@ -18,38 +18,44 @@ function load(){return loading??=get('data/sim.json').then(j=>{S=j;geo=S.g.map(g
   const p=D.plan,X=['X1','X2','X3','X4'].map(k=>({g:mk(p[k]),h:600,c:C.red,n:'',s:[2,3,4]}));
   syn=[...X,{g:mk(p.A),h:180,c:C.A,n:'A',s:[3,4]},{g:mk(p.B),h:180,c:C.B,n:'B',s:[3]},{g:mk(p.C1.concat(p.C2)),h:360,c:C.C,n:'C',s:[3,4]},{g:mk(p.C1.concat(p.C3)),h:360,o:180,c:C.C,n:'C',s:[3,4]},{g:mk(p.T),h:180,c:C.ink,n:'T',s:[4]}]}).catch(e=>{loading=null;throw e})}
 /* zamudo kažeta barva in velikost, pri največji še temen rob */
-const drad=m=>7.5+3*ease(m-4.5)+3*ease(m-9.5); // velikost in barva se spremenita postopoma, ne v skoku
-const DC=[[0,89,76],[224,154,0],[217,58,43]],mixc=(a,b,f)=>a.map((v,k)=>v+(b[k]-v)*f),rgb=c=>`rgb(${c.map(Math.round)})`,dmix=m=>m<7?mixc(DC[0],DC[1],ease((m-4.9)*5)):mixc(DC[1],DC[2],ease((m-9.9)*5)),dcol=m=>m<=5?'#00594c':m<=10?'#e09a00':'#d93a2b';
+const drad=m=>7.5+3*ease((m-5.02)*1.5)+3*ease((m-10.02)*1.5); // velikost in barva se spremenita postopoma, ne v skoku
+const DC=[[0,89,76],[224,154,0],[217,58,43]],mixc=(a,b,f)=>a.map((v,k)=>v+(b[k]-v)*f),rgb=c=>`rgb(${c.map(Math.round)})`,dmix=m=>m<7?mixc(DC[0],DC[1],ease((m-5.02)*5)):mixc(DC[1],DC[2],ease((m-10.02)*5)),dcol=m=>m<=5?'#00594c':m<=10?'#e09a00':'#d93a2b';
 /* cela pot vzorca in razdalje do postaj; kjer pot manjka, postaji poveže ravna črta */
 let path=[];
 function way(q){if(path[q])return path[q];const G=S.p[q][2].map(k=>S.g[k]),pts=[],ends=[];G.forEach((g,k)=>{if(!g){const a=pts.at(-1)||G.slice(k).find(Boolean)?.[0],b=G.slice(k+1).find(Boolean)?.[0]||a;g=[a,b]}pts.push(...g);ends.push(pts.length-1)});const m=mk(pts);return path[q]={m,pos:[0,...ends.map(e=>m.c[e])]}}
-/* Prevožena pot vsake vožnje, vzorčena na 15 s. Zapisani prihodi so ponekod nekaj sekund napačni, zato bi avtobus na kratkem odseku
+/* Prevožena pot vsake vožnje, vzorčena približno na 15 s. Zapisani prihodi so ponekod nekaj sekund napačni, zato bi avtobus na kratkem odseku
    vozil tudi več sto km/h. Pot je zglajena, hitrost pa omejena: v mestu na 50 km/h, na odsekih nad 1,5 km na 90 km/h. Začetek in konec vožnje ostaneta točna. */
-const DS=15,GW=[.0545,.2442,.4026,.2442,.0545];
-function track(i,g){const K=tr[g];if(K[i])return K[i];const o=(g?T1:T0)[i],r=S.r[i],pos=way(r[0]).pos,k0=r[1],N=Math.max(1,Math.ceil((o[o.length-1]-o[0])/DS)),raw=new Float64Array(N+1),cap=new Float64Array(N+1);let a=0;
+const GW=[.0545,.2442,.4026,.2442,.0545];
+function track(i,g){const K=tr[g];if(K[i])return K[i];const o=(g?T1:T0)[i],r=S.r[i],pos=way(r[0]).pos,k0=r[1],N=Math.max(2,Math.ceil((o[o.length-1]-o[0])/15)),DS=(o[o.length-1]-o[0])/N,raw=new Float64Array(N+1),cap=new Float64Array(N+1);let a=0;
  for(let j=0;j<=N;j++){const s=Math.min(o[o.length-1],o[0]+j*DS);while(a<o.length-2&&o[a+1]<=s)a++;const k=k0+(a>>1),L_=pos[k+1]-pos[k];raw[j]=a&1?pos[k+1]:pos[k]+L_*Math.min(1,(s-o[a])/Math.max(1,o[a+1]-o[a]));cap[j]=(L_>1500?25:13.9)*DS}
  let c=raw;for(let n=0;n<4;n++){const m=c,A=m[0],B_=m[N];c=m.map((_,j)=>{let v=0;for(let q=-2;q<=2;q++){const x=j+q;v+=GW[q+2]*(x<0?2*A-m[Math.min(N,-x)]:x>N?2*B_-m[Math.max(0,2*N-x)]:m[x])}return v})}
  const f=c.slice(),b=c.slice();for(let j=1;j<=N;j++)f[j]=Math.min(c[j],f[j-1]+cap[j]);for(let j=N-1;j>=0;j--)b[j]=Math.max(c[j],b[j+1]-cap[j]);
  return K[i]=f.map((v,j)=>v+(b[j]-v)*j/N)}
-const km_=(i,g,s)=>{const K=track(i,g),x=Math.max(0,(s-(g?T1:T0)[i][0])/DS),j=Math.min(K.length-2,Math.floor(x));return K[j]+(K[j+1]-K[j])*Math.min(1,x-j)};
+const km_=(i,g,s)=>{const K=track(i,g),o=(g?T1:T0)[i],Z=o[o.length-1]-o[0],x=Math.max(0,Math.min(Z,s-o[0])),y=x/(Z||1)*(K.length-1),j=Math.min(K.length-2,Math.floor(y));return K[j]+(K[j+1]-K[j])*(y-j)};
 /* Avtobusi v nasprotnih smereh se ne peljejo drug čez drugega: vsak se drži desne strani ceste. Proti koncu poti se pika vrne na sredino. */
 let side=0;
 function lane(m,x,rev){const n=m.n,f=q=>at(m,Math.max(0,Math.min(1,q/n))),p=f(x);if(!side)return p;const a=f(x-90),b=f(x+90),k=side*ease(Math.min(x,n-x)/300)*(rev?-1:1)/180,dx=(b[0]-a[0])*KX*k,dy=(b[1]-a[1])*KY*k;return[p[0]+dy/KX,p[1]-dx/KY]}
 const spot=(i,g,s)=>lane(way(S.r[i][0]).m,km_(i,g,s));
-/* premik med končno in naslednjo začetno postajo istega vozila: traja toliko, kot je dolg, tudi če je med vožnjama malo časa */
-function link(i,n,g,s){const T=g?T1:T0,e=T[i][T[i].length-1],z=T[n][0],a=spot(i,g,s),b=spot(n,g,s),A=track(i,g),B_=track(n,g),m=way(S.r[i][0]).m,w=way(S.r[n][0]).m,p=at(m,Math.min(1,A[A.length-1]/m.n)),q=at(w,Math.min(1,B_[0]/w.n)),d=Math.max(40,Math.hypot((p[0]-q[0])*KX,(p[1]-q[1])*KY)/5),f=ease((s-(e+z)/2+d/2)/d);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
-/* Vožnja v času s: na poti, na končni postaji pred naslednjo vožnjo istega vozila, ali pa se počasi prikaže oziroma izgine. */
+/* Prazna vožnja (S.c: odseki med postajami): do naslednje vožnje istega vozila, v remizo ali iz nje. Kje je avtobus takrat vozil, ni zabeleženo. */
+const VP=7,CP={};
+const endOf=(i,g)=>{const K=track(i,g),m=way(S.r[i][0]).m;return at(m,Math.min(1,K[K.length-1]/m.n))},begOf=(i,g)=>{const m=way(S.r[i][0]).m;return at(m,Math.min(1,track(i,g)[0]/m.n))};
+function empty_(key,c,a,b){if(CP[key])return CP[key];const pts=[a,...(c>=0?S.c[c]:[]).flatMap(k=>S.g[k]||[]),b];return CP[key]=mk(pts)}
+const toNext=(i,n)=>empty_('n'+i,S.r[i][6],endOf(i,0),begOf(n,0)),toDepot=i=>empty_('d'+i,S.r[i][6],endOf(i,0),S.rem),fromDepot=i=>empty_('z'+i,S.r[i][7],S.rem,begOf(i,0));
+const go_=(m,x)=>m.n<1?at(m,0):lane(m,Math.max(0,Math.min(m.n,x)));
+const PAUSE=120,LEAD=3600;
+/* Vožnja v času s: s potniki, prazna do naslednje vožnje ali v remizo, oziroma čaka. Avtobus se prikaže in izgine le v remizi. */
 function where(i,g,s,F,skip){const T=g?T1:T0,o=T[i],r=S.r[i],e=o[o.length-1],nx=r[5]>=0&&!skip(r[5])?r[5]:-1,pv=prev[i]>=0&&!skip(prev[i])?prev[i]:-1;
- if(s<o[0])return pv>=0||s<o[0]-F?null:{p:spot(i,g,s),o:ease((s-o[0]+F)/F),wait:1-ease((s-o[0]+F)/F)};
- if(s<=e)return{p:pv>=0&&s<o[0]+90?link(pv,i,g,s):nx>=0&&s>e-90?link(i,nx,g,s):spot(i,g,s),o:1,wait:0,go:1};
- if(nx<0)return s>e+F?null:{p:spot(i,g,s),o:1-ease((s-e)/F),wait:ease((s-e)/F)};
- const z=T[nx][0];if(s>=z)return null;return{p:link(i,nx,g,s),o:1,wait:Math.min(ease((s-e)/F),ease((z-s)/F))}}
+ if(s<o[0]){if(pv>=0||prev[i]>=0&&s<o[0]-F)return null;if(prev[i]>=0)return{p:spot(i,g,s),o:ease((s-o[0]+F)/F),wait:1};
+  const m=fromDepot(i),a=o[0]-60-m.n/VP;return s<a-F?null:{p:go_(m,(s-a)*VP),o:ease((s-a+F)/F),wait:Math.min(1,ease((o[0]-s)/F))}}
+ if(s<=e)return{p:spot(i,g,s),o:1,wait:0,go:1};
+ if(nx<0){if(r[5]>=0)return s>e+F?null:{p:spot(i,g,s),o:1-ease((s-e)/F),wait:ease((s-e)/F)};const m=toDepot(i),b=e+PAUSE+m.n/VP;return s>b+F?null:{p:go_(m,(s-e-PAUSE)*VP),o:1-ease((s-b)/F),wait:ease((s-e)/F)}}
+ const z=T[nx][0];if(s>=z)return null;const m=toNext(i,nx),w=z-e,d=m.n/VP,q=w>=d+60?(s-z+60+d)*VP:m.n*(s-e)/Math.max(1,w);return{p:go_(m,q),o:1,wait:Math.min(ease((s-e)/F),ease((z-s)/F))}}
 let prev=[];
 const put=f=>map?.getSource('bus')?.setData(fc(f)),B=(p,c,r,n,q={})=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{c,r,n,z:0,...q}});
 const txt=(i,v)=>{const e=$(i);if(e&&e.textContent!==v)e.textContent=v};
 const GREY=[139,155,149],BACK=[147,163,157];
 /* videz ene vožnje v koraku g */
-function look(i,g,s,F){const h=g?1:0,T=h?T1:T0,skip=j=>g>2&&S.p[S.r[j][0]][0]=='6',o=T[i],r=S.r[i];if(skip(i)||o[0]-F>s||r[5]<0&&o[o.length-1]+F<s)return null;const w=where(i,h,s,F,skip);if(!w)return null;
+function look(i,g,s,F){const h=g?1:0,T=h?T1:T0,skip=j=>g>2&&S.p[S.r[j][0]][0]=='6',o=T[i],r=S.r[i];if(skip(i)||o[0]-LEAD>s||o[o.length-1]+LEAD+F<s&&r[5]<0)return null;const w=where(i,h,s,F,skip);if(!w)return null;
  let a=0;if(w.go){let b=o.length-1;while(b-a>1){const q=a+b>>1;o[q]<=s?a=q:b=q}}else if(s>o[0])a=o.length-1;
  const k=Math.min(a+1>>1,r[4].length-1),d0=r[4][k],d1=a&1||!w.go?d0:r[4][Math.min(k+1,r[4].length-1)],sv=(T0[i][a]-o[a])/60,d=d0-sv,ds=d0+(d1-d0)*Math.min(1,Math.max(0,(s-o[a])/Math.max(1,(o[a+1]||s+1)-o[a])))-sv,op=w.o*(1-.35*w.wait);
  return g>1?{p:w.p,c:BACK,r:4.5-1.5*w.wait,n:'',z:0,o:op}:{p:w.p,c:mixc(dmix(ds),GREY,w.wait),r:drad(ds)+(6-drad(ds))*w.wait,n:w.wait>.4?'':S.p[r[0]][0],z:w.wait>.5?0:ds>5?2:1,o:op,go:w.go,d,k:w.wait<.5&&ds>10}}
@@ -60,7 +66,7 @@ let fxR=0;
 function frame(){if(!S)return;
  if(st.simm=='race')return frameRace();
  const g=st.sims,f=[],u=fx?ease((performance.now()-fx.t)/1100):1,F=Math.max(15,spN*1.4);let n=0,l=0;side=map?4.6*54330/2**map.getZoom():0;
- for(let i=0;i<S.r.length;i++){if(S.r[i][2]-F>t)break;const b=look(i,g,t,F),a=fx?look(i,fx.a,t,F):null;if(b?.go){n++;if(b.d>5)l++}let q=b;
+ for(let i=0;i<S.r.length;i++){if(S.r[i][2]-LEAD>t)break;const b=look(i,g,t,F),a=fx?look(i,fx.a,t,F):null;if(b?.go){n++;if(b.d>5)l++}let q=b;
   if(fx){if(a&&b)q={p:[a.p[0]+(b.p[0]-a.p[0])*u,a.p[1]+(b.p[1]-a.p[1])*u],c:mixc(a.c,b.c,u),r:a.r+(b.r-a.r)*u,n:u<.5?a.n:b.n,z:b.z,o:a.o+(b.o-a.o)*u,k:u<.5?a.k:b.k};else if(a)q={...a,o:a.o*(1-u)};else if(b)q={...b,o:b.o*u}}
   if(q)f.push(B(q.p,rgb(q.c),q.r,q.n,{z:q.z,o:q.o,...(q.k?{s:C.ink}:{})}))}
  let q=0;for(const y of syn){const v=(y.s.includes(g)?u:0)+(fx&&y.s.includes(fx.a)?1-u:0);if(!v)continue;const D_=y.g.n/V20;for(const rev of[0,1])for(let w=((t-(y.o||0)-rev*y.h/2)%y.h+y.h)%y.h;w<D_;w+=y.h){if(t-w<A0)break;if(y.s.includes(g))q++;const x=w/D_*y.g.n;f.push(B(lane(y.g,rev?y.g.n-x:x,rev),y.c,y.n?10:8,y.n,{z:5,o:v*Math.min(ease(w/F),ease((D_-w)/F))}))}}
@@ -115,7 +121,7 @@ ${race?`<div class="race"><div><b>Danes</b><span id="rs0"></span></div><i><u id=
  const sg=sw('sims',[[0,'danes'],[1,'1. korak'],[2,'2. korak'],[3,'3. korak'],[4,'4. korak']]),live=(a,b)=>fig([['<span id="s_n">–</span>',a],b]);
  const late=['<span id="s_l">–</span>','jih ta trenutek zamuja več kot 5 minut'];
  const H=[
- `<h2>En dan na ljubljanskih avtobusih</h2>${h}${sg}${tag('Izmerjeno','#cfe3dc')}<p>Vsaka pika je avtobus na mestu, kjer je po podatkih LPP v resnici bil. To je četrtek, 6. marec 2025. Med 59 proučenimi delovniki so bile zamude ta dan po urah najbližje povprečju.</p>${live('avtobusov je na poti',late)}${fig([['<span id="s_z">–</span>','izgubljenega časa na petih koridorjih do te ure']])}<p>Premaknite čas na popoldansko konico in primerjajte barve z dopoldnevom.</p>${sav(0)}<p class="note">Prikazanih je 2517 od 2574 zabeleženih voženj na mestnih linijah. Preostale imajo prekratek ali prekinjen zapis. Lega med postajama je ocenjena, gibanje pa zglajeno. Kjer bi avtobus zaradi napačno zapisanega časa vozil nemogoče hitro, je hitrost omejena. Pike so zaradi preglednosti zamaknjene na desno stran ceste. Manjša siva pika je avtobus, ki na končni postaji čaka na svojo naslednjo vožnjo. Druga vozila po koncu vožnje počasi izginejo, ker so odpeljala drugam ali njihova naslednja vožnja ni zabeležena.</p>`,
+ `<h2>En dan na ljubljanskih avtobusih</h2>${h}${sg}${tag('Izmerjeno','#cfe3dc')}<p>Vsaka pika je avtobus na mestu, kjer je po podatkih LPP v resnici bil. To je četrtek, 6. marec 2025. Med 59 proučenimi delovniki so bile zamude ta dan po urah najbližje povprečju.</p>${live('avtobusov je na poti',late)}${fig([['<span id="s_z">–</span>','izgubljenega časa na petih koridorjih do te ure']])}<p>Premaknite čas na popoldansko konico in primerjajte barve z dopoldnevom.</p>${sav(0)}<p class="note">Prikazanih je 2517 od 2574 zabeleženih voženj na mestnih linijah. Preostale imajo prekratek ali prekinjen zapis. Lega med postajama je ocenjena, gibanje pa zglajeno. Kjer bi avtobus zaradi napačno zapisanega časa vozil nemogoče hitro, je hitrost omejena. Pike so zaradi preglednosti zamaknjene na desno stran ceste. Manjša siva pika je avtobus brez potnikov: čaka na končni postaji, vozi do začetka naslednje vožnje ali v remizo na Celovški in iz nje. Teh praznih voženj podatki ne beležijo, zato so predpostavljene. Nekateri od teh avtobusov so v resnici odpeljali na medkrajevne linije.</p>`,
  `<h2>Isti dan po 1. koraku</h2>${h}${sg}${tag('Ocena na podlagi meritev',C.yel)}<p>Isti avtobusi in isti potek dneva, le da na petih koridorjih izgubijo manj časa. Predpostavka je, da rumeni pasovi in semaforji tam pomagajo vsem avtobusom.</p><div class="box">${sl}<p style="margin:6px 0 0">V celem dnevu to pomeni <b id="s_all">${nf(calc.all)}</b> prihranjenih ur, od tega <b id="s_6">${nf(calc.six)}</b> na liniji 6. V povprečju vseh proučenih dni bi bilo na liniji 6 <b id="s_a">${nf(15.53*st.sx/100)}</b> ure.</p></div>${live('avtobusov je na poti',late)}${fig([['<span id="s_s">–</span>','prihranjenega časa vožnje do te ure']])}<h3>Katere linije prihranijo največ</h3><div id="s_ln">${lin()}</div>${sav(1)}<p class="note">Odhodi z začetne postaje so enaki kot v resnici. Krajši postanki zaradi vstopa pri vseh vratih niso všteti. Koliko izgube bi ukrepi v resnici odpravili, pokaže šele izvedba.</p>`,
  `<h2>Linije mimo centra</h2>${h}${sg}${tag('Prikaz, ne napoved','#ffc2b7')}<p>Štirim linijam iz predloga ZMAJ dodamo avtobus na 10 minut v vsako smer. Današnji avtobusi ostanejo v ozadju, z učinkom 1. koraka.</p>${live('avtobusov linij mimo centra je hkrati na poti',['10 min','med avtobusi v isti smeri'])}${sav(2)}`,
  `<h2>Tri glavne linije</h2>${h}${sg}${tag('Prikaz, ne napoved','#ffc2b7')}<p>Na linijah A, B in C vozi 24-metrski avtobus vsake 3 minute. Linijo 6 nadomesti linija A. Linija C se izmenično konča na Barju in Rudniku, zato je na vsakem kraku na 6 minut.</p>${live('vozil glavnih linij in linij mimo centra je hkrati na poti',['3 min','med vozili na glavni liniji'])}${sav(3)}`,
@@ -129,7 +135,7 @@ function mapv(){$('simbar').hidden=false;
  else{swap(g);redraw(()=>net(g,p))}
  bar();frame()}
 function net(g,p){
- if(g<2){const s6=g?[0,1].flatMap(k=>D.lines[6].d[k].g).map(x=>L(x,C.yel,6,{z:1})).concat(cesta(C.yel,6)):[];draw([...D.segs.map(s=>L(s[7],'#cbd8d3',1.6)),...s6],[],['Avtobusi',[dcol(0)+';transform:scale(.7)','zamuja do 5 minut','d'],[dcol(8),'5–10 minut','d'],[dcol(20)+';transform:scale(1.3);box-shadow:0 0 0 1.5px #0d1f1b','več kot 10 minut','d'],['#8b9b95','čaka na končni postaji','d'],...(g?[[C.yel,'pet koridorjev 1. koraka']]:[])])}
+ if(g<2){const s6=g?[0,1].flatMap(k=>D.lines[6].d[k].g).map(x=>L(x,C.yel,6,{z:1})).concat(cesta(C.yel,6)):[];draw([...D.segs.map(s=>L(s[7],'#cbd8d3',1.6)),...s6],[],['Avtobusi',[dcol(0)+';transform:scale(.7)','zamuja do 5 minut','d'],[dcol(8),'5–10 minut','d'],[dcol(20)+';transform:scale(1.3);box-shadow:0 0 0 1.5px #0d1f1b','več kot 10 minut','d'],['#8b9b95','čaka ali vozi prazen','d'],...(g?[[C.yel,'pet koridorjev 1. koraka']]:[])])}
  else{const X=['X1','X2','X3','X4'],l=X.map(k=>L(p[k],C.red,g==2?4:2.5,{d:1}));if(g>2){['C1','C2','C3'].forEach(k=>l.push(L(p[k],'#cfb0d1',6,{z:1})));l.push(L(p.A,'#8fbbb2',6,{z:2}));l.push(g==3?L(p.B,'#a3c0de',6,{z:3}):L(p.T,'#7d8783',7,{z:3}))}
   draw(l,p.nodes.map(n=>P([n[1],n[2]],'#fff',4,{s:C.ink,sw:2,...(n[0]=='Tehnološki park'&&innerWidth<821?{}:{t:n[0]}),z:n[0]=='Bavarski dvor'?20:5})),[`${g}. korak, prikaz`,...(g>2?[[C.A,'A','d'],...(g==3?[[C.B,'B','d']]:[[C.ink,'T, tramvaj','d']]),[C.C,'C','d']]:[]),[C.red,'linije mimo centra','d'],['#93a39d','današnji avtobusi','d']])}}
 return{raceAt,view:{n:'Simulacija',html(){if(S&&st.simm=='race')pick();return html()},map:mapv,fit(){st.simm=='race'?fit([...all(D.lines[6].d[0]),[14.48,innerWidth<821?46.02:46.027],...(innerWidth<821?[[14.51,46.119],[14.557,46.1]]:[])]):st.sims>1?fit([...D.plan.nodes.map(n=>[n[1],n[2]]),...(innerWidth<821?[[14.594,46.06]]:[])]):fit([[14.45,46.022],[14.575,46.098]])}},
