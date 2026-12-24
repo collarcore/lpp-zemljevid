@@ -67,7 +67,7 @@ Zamisel, načrt in urejanje: Ceris Aria Velcl, [GitHub](https://github.com/colla
 
 Analiza podatkov, koda in oblikovanje so nastali s pomočjo orodja Claude (Anthropic).
 
-Zaradi preglednosti: članstvo v Piratih in Mladih Piratih. Načrt je samostojen predlog in ne uradno stališče stranke.
+Zaradi preglednosti: članstvo v Piratih in Mladih Piratih. Načrt je samostojen predlog in ne uradno stališče stranke. Podžupan za promet je iz iste stranke.
 
 ## Avtorstvo podatkov in orodij
 
